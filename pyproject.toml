@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "macos_optimizer"
+version = "0.1.0"
+authors = [
+  { name="Example Author", email="author@example.com" },
+]
+description = "A self-learning background agent for macOS that monitors, predicts, and autonomously optimises system performance."
+readme = "README.md"
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+]
+
+[project.urls]
+"Homepage" = "git@github.com:gabrielvfonseca/macos-optimizer.git"
+"Bug Tracker" = "git@github.com:gabrielvfonseca/macos-optimizer.git/issues"

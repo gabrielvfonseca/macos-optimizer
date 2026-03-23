@@ -1,0 +1,87 @@
+# -----------------------------------------------------------------------------
+# ML Optimizer -- Configuration
+# Edit this file to tune thresholds, autonomy, and behaviour.
+# The agent reloads this file every 60s -- no restart needed.
+# -----------------------------------------------------------------------------
+
+# -- Sampling & data retention -------------------------------------------------
+collector:
+  sample_interval_s: 5          # seconds between snapshots
+  retention_days: 7             # days of history to keep in SQLite
+
+# -- Model training ------------------------------------------------------------
+training:
+  retrain_interval_s: 3600      # retrain every hour
+  min_samples: 100              # minimum snapshots before first train
+  spike_threshold_pct: 80.0     # RAM % that counts as a "spike" (classifier target)
+  lookahead_steps: 12           # predict N x sample_interval seconds ahead (60s)
+
+# -- Decision thresholds -------------------------------------------------------
+thresholds:
+  ram_warn_pct: 70.0            # start watching
+  ram_high_pct: 80.0            # trigger medium actions
+  ram_critical_pct: 90.0        # trigger aggressive actions
+  swap_warn_gb: 0.5
+  swap_high_gb: 1.0
+  swap_critical_gb: 2.0
+  spike_prob_medium: 0.40       # notify user
+  spike_prob_high: 0.65         # take corrective action
+  spike_prob_certain: 0.85      # take aggressive action
+  idle_proc_age_min: 10         # minutes before a proc is considered idle
+
+# -- Autonomy ------------------------------------------------------------------
+autonomy:
+  # Actions the agent takes without asking
+  auto_actions:
+    - notify_user
+    - renice_ai_procs
+    - drop_model_cache
+  # Actions that require user confirmation
+  ask_actions:
+    - kill_idle_proc
+    - pause_background_job
+  # Confirmation dialog timeout in seconds
+  ask_timeout_s: 15
+  # Don't perform disruptive actions during these hours (24h, local time)
+  quiet_hours_start: 23
+  quiet_hours_end: 7
+
+# -- Process whitelist ---------------------------------------------------------
+# Processes listed here will NEVER be targeted by any action.
+whitelist:
+  - cursor
+  - code
+  - pycharm
+  - terminal
+  - iterm2
+  - iterm
+  - alacritty
+  - zsh
+  - bash
+  - fish
+  - launchd
+  - kernel_task
+  - WindowServer
+
+# -- Cooldowns (seconds between repeat actions) --------------------------------
+cooldowns:
+  notify_user: 60
+  renice_ai_procs: 300
+  drop_model_cache: 600
+  kill_idle_proc: 300
+  pause_background_job: 600
+
+# -- Phase 2 RL ----------------------------------------------------------------
+rl:
+  enabled: true                 # set false to stay on Phase 1 forever
+  min_episodes_to_activate: 500 # RL takes over after this many training episodes
+  epsilon: 0.05                 # exploration rate (5% random actions)
+  learning_rate: 0.001
+  gamma: 0.99                   # discount factor
+
+# -- Logging -------------------------------------------------------------------
+logging:
+  level: INFO                   # DEBUG | INFO | WARNING | ERROR
+  log_file: logs/agent.log
+  max_bytes: 10485760           # 10 MB
+  backup_count: 3

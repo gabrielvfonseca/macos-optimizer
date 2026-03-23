@@ -1,0 +1,12 @@
+# This is a comment.
+# Each line is a file pattern followed by one or more owners.
+
+# These owners will be the default owners for everything in the repo.
+*       @example-owner
+
+# Order is important; the last matching pattern takes the most precedence.
+# So if a pull request only touches javascript files, only js-owner and global-owner will be requested for a review.
+*.js    @js-owner
+
+# You can also use email addresses if you prefer.
+/build/logs/ @doctocat

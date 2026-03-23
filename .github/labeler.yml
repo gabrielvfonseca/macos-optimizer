@@ -1,0 +1,7 @@
+# Add 'bug' label to any issue with 'bug' in the title
+bug:
+  - '\bbug\b'
+
+# Add 'enhancement' label to any issue with 'feature' in the title
+enhancement:
+  - '\bfeature\b'

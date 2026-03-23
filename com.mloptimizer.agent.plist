@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  com.mloptimizer.agent.plist
+  macOS launchd service descriptor -- runs the agent on login, auto-restarts on crash.
+
+  INSTALL:
+    1. Edit WorkingDirectory and ProgramArguments paths below to match your install location.
+    2. cp com.mloptimizer.agent.plist ~/Library/LaunchAgents/
+    3. launchctl load ~/Library/LaunchAgents/com.mloptimizer.agent.plist
+    4. launchctl start com.mloptimizer.agent
+
+  UNINSTALL:
+    launchctl unload ~/Library/LaunchAgents/com.mloptimizer.agent.plist
+    rm ~/Library/LaunchAgents/com.mloptimizer.agent.plist
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.mloptimizer.agent</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <!-- Replace with your python path: `which python3` -->
+        <string>/usr/local/bin/python3</string>
+        <!-- Replace with your actual path -->
+        <string>/Users/YOUR_USERNAME/ml_optimizer/agent.py</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <!-- Replace with your actual path -->
+    <string>/Users/YOUR_USERNAME/ml_optimizer</string>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <key>StandardOutPath</key>
+    <string>/Users/YOUR_USERNAME/ml_optimizer/logs/launchd_stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/YOUR_USERNAME/ml_optimizer/logs/launchd_stderr.log</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+</dict>
+</plist>
