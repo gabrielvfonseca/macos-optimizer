@@ -1,5 +1,5 @@
 """
-models/phase1_sklearn.py — Gradient Boosting regression + classification
+models/phase1_sklearn.py -- Gradient Boosting regression + classification
 Trains on accumulated snapshot data, serialises models to disk.
 Auto-retrains every hour when called from the agent.
 """

@@ -1,5 +1,5 @@
 """
-actions.py — System action execution layer
+actions.py -- System action execution layer
 All side-effecting operations live here. Each action is:
   - Idempotent where possible
   - Logged with outcome
@@ -19,7 +19,7 @@ from macos_optimizer.utils.macos import notify
 logger = logging.getLogger(__name__)
 
 
-# ── Individual actions ────────────────────────────────────────────────────────
+# -- Individual actions --------------------------------------------------------
 
 
 def action_notify_user(context: dict) -> str:
@@ -30,7 +30,7 @@ def action_notify_user(context: dict) -> str:
     prob = pred.get("spike_prob", 0)
 
     msg = f"RAM at {ram:.0f}%. Spike probability: {prob:.0%}. {reason}"
-    notify("⚠️ Memory Pressure Warning", msg)
+    notify("Memory Pressure Warning", msg)
     logger.info("Notified user: %s", msg)
     return "notified"
 
@@ -51,7 +51,7 @@ def action_renice_ai_procs(_: dict) -> str:
             pass
 
     msg = f"Reniced {len(affected)} AI/Python processes to nice=10"
-    notify("🔧 CPU Priority Adjusted", msg)
+    notify("CPU Priority Adjusted", msg)
     logger.info(msg)
     return f"reniced {len(affected)} procs"
 
@@ -59,7 +59,7 @@ def action_renice_ai_procs(_: dict) -> str:
 def action_drop_model_cache(_: dict) -> str:
     """
     Attempt to free memory by:
-    1. Purging macOS inactive file cache (requires sudo — skipped if not available)
+    1. Purging macOS inactive file cache (requires sudo -- skipped if not available)
     2. Sending SIGUSR1 to known model servers that support cache clearing
     3. Notifying user to manually unload models if needed
     """
@@ -90,13 +90,13 @@ def action_drop_model_cache(_: dict) -> str:
 
     if not freed:
         notify(
-            "💡 Manual Action Suggested",
+            "Manual Action Suggested",
             "High swap detected. Consider unloading unused models (e.g. `ollama stop`).",
         )
         return "suggested manual cache clear"
 
     msg = f"Cache cleared: {', '.join(freed)}"
-    notify("🗑️ Model Cache Freed", msg)
+    notify("Model Cache Freed", msg)
     logger.info(msg)
     return msg
 
@@ -143,7 +143,7 @@ def action_kill_idle_proc(context: dict) -> str:
         except ProcessLookupError:
             pass  # already dead from SIGTERM
         msg = f"Killed idle proc: {name} (pid={pid}, {rss:.0f}MB freed)"
-        notify("🔴 Idle Process Terminated", msg)
+        notify("Idle Process Terminated", msg)
         logger.info(msg)
         return msg
     except (ProcessLookupError, PermissionError) as e:
@@ -161,8 +161,8 @@ def action_pause_background_job(_: dict) -> str:
                 os.kill(p.info["pid"], signal.SIGSTOP)
                 msg = f"Paused background job: {name} (pid={p.info['pid']})"
                 notify(
-                    "⏸️ Background Job Paused",
-                    f"{msg} — resume with: kill -CONT {p.info['pid']}",
+                    "Background Job Paused",
+                    f"{msg} -- resume with: kill -CONT {p.info['pid']}",
                 )
                 logger.info(msg)
                 return msg
@@ -171,7 +171,7 @@ def action_pause_background_job(_: dict) -> str:
     return "no background jobs found"
 
 
-# ── Dispatcher ───────────────────────────────────────────────────────────────
+# -- Dispatcher ---------------------------------------------------------------
 
 ACTION_MAP = {
     "notify_user": action_notify_user,
@@ -190,7 +190,7 @@ def execute_action(action_name: str, context: dict) -> Optional[str]:
         return None
     try:
         outcome = fn(context)
-        logger.info("Action '%s' → %s", action_name, outcome)
+        logger.info("Action '%s' -> %s", action_name, outcome)
         return outcome
     except (
         psutil.NoSuchProcess,

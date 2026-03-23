@@ -1,5 +1,5 @@
 """
-models/phase2_rl.py — Reinforcement Learning policy agent (PyTorch)
+models/phase2_rl.py -- Reinforcement Learning policy agent (PyTorch)
 Activates after ~2 weeks of data. Bootstraps from Phase 1 history
 via behavioural cloning, then trains online with REINFORCE.
 
@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 POLICY_PATH = Path(__file__).parent / "rl_policy.pt"
 RL_MIN_EPISODES = 500  # episodes before RL supersedes Phase 1
 
-# ── Lazy torch import (optional dep) ─────────────────────────────────────────
+# -- Lazy torch import (optional dep) -----------------------------------------
 try:
     import torch
     from torch import nn, optim
@@ -31,9 +31,9 @@ try:
 except ImportError:
     TORCH_AVAILABLE = False
     nn = object  # type: ignore
-    logger.warning("PyTorch not installed — Phase 2 RL disabled. pip install torch")
+    logger.warning("PyTorch not installed -- Phase 2 RL disabled. pip install torch")
 
-# ── Constants ─────────────────────────────────────────────────────────────────
+# -- Constants -----------------------------------------------------------------
 STATE_DIM = 6
 ACTION_DIM = 6
 ACTIONS = [
@@ -46,7 +46,7 @@ ACTIONS = [
 ]
 
 
-# ── Policy Network ────────────────────────────────────────────────────────────
+# -- Policy Network ------------------------------------------------------------
 if TORCH_AVAILABLE:
 
     class PolicyNet(nn.Module):
@@ -86,7 +86,7 @@ else:
     PolicyNet = object
 
 
-# ── Reward function ───────────────────────────────────────────────────────────
+# -- Reward function -----------------------------------------------------------
 def compute_reward(reward_context: Dict) -> float:
     """Computes the reward for a given state transition and action."""
     r = 0.0
@@ -126,7 +126,7 @@ def compute_reward(reward_context: Dict) -> float:
     return float(r)
 
 
-# ── State extraction ───────────────────────────────────────────────────────────
+# -- State extraction -----------------------------------------------------------
 def extract_rl_state(snapshot_row: tuple) -> np.ndarray:
     """
     Extract compact RL state from a single DB row.
@@ -148,14 +148,14 @@ def extract_rl_state(snapshot_row: tuple) -> np.ndarray:
             min(swap_gb, 8.0) / 8.0,
             cpu_pct / 100.0,
             min(ai_count, 20) / 20.0,
-            0.0,  # ram_trend — filled in by agent
+            0.0,  # ram_trend -- filled in by agent
             hour_norm,
         ],
         dtype=np.float32,
     )
 
 
-# ── Agent ─────────────────────────────────────────────────────────────────────
+# -- Agent ---------------------------------------------------------------------
 class RLAgent:
     """A REINFORCE agent for learning a system optimization policy."""
 
@@ -211,7 +211,7 @@ class RLAgent:
 
         if self.episodes % 100 == 0:
             self.save()
-            logger.info("RL policy updated — episode %d", self.episodes)
+            logger.info("RL policy updated -- episode %d", self.episodes)
 
     def is_ready(self) -> bool:
         """Checks if the agent has been trained for enough episodes."""
@@ -236,10 +236,10 @@ class RLAgent:
         ckpt = torch.load(POLICY_PATH, map_location="cpu")
         self.policy.load_state_dict(ckpt["state_dict"])
         self.episodes = ckpt.get("episodes", 0)
-        logger.info("RL policy loaded — %d prior episodes", self.episodes)
+        logger.info("RL policy loaded -- %d prior episodes", self.episodes)
 
 
-# ── Behavioural cloning bootstrap ─────────────────────────────────────────────
+# -- Behavioural cloning bootstrap ---------------------------------------------
 def bootstrap_from_history(
     conn: sqlite3.Connection, agent: "RLAgent", n_rows: int = 5000
 ):

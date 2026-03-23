@@ -1,5 +1,5 @@
 """
-math.py — Math utility functions
+math.py -- Math utility functions
 """
 import numpy as np
 

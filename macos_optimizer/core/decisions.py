@@ -1,5 +1,5 @@
 """
-decisions.py — Maps ML predictions → concrete action recommendations.
+decisions.py -- Maps ML predictions -> concrete action recommendations.
 Handles both Phase 1 (sklearn) and Phase 2 (RL) decision paths.
 """
 
@@ -14,7 +14,7 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 
-# ── Live system state helpers ─────────────────────────────────────────────────
+# -- Live system state helpers -------------------------------------------------
 
 
 def get_live_state(conn: sqlite3.Connection) -> Optional[Dict]:
@@ -45,7 +45,7 @@ def get_live_state(conn: sqlite3.Connection) -> Optional[Dict]:
         and p.get("cpu", 0) < 1.0
     ]
 
-    # RAM trend over last 60s (12 × 5s)
+    # RAM trend over last 60s (12 x 5s)
     recent = conn.execute(
         "SELECT ram_pct FROM snapshots ORDER BY ts DESC LIMIT 12"
     ).fetchall()
@@ -70,12 +70,12 @@ def get_live_state(conn: sqlite3.Connection) -> Optional[Dict]:
     }
 
 
-# ── Phase 1: Rule-augmented ML decisions ────────────────────────────────────
+# -- Phase 1: Rule-augmented ML decisions ------------------------------------
 
 
 def phase1_decide(prediction: Dict, state: Dict) -> Tuple[Optional[str], Dict]:
     """
-    Map Phase 1 predictions + live state → (action_name, context).
+    Map Phase 1 predictions + live state -> (action_name, context).
     Returns (None, {}) if no action needed.
     """
     ram = state["ram_pct"]
@@ -88,12 +88,12 @@ def phase1_decide(prediction: Dict, state: Dict) -> Tuple[Optional[str], Dict]:
     action = None
     context = {**state, "prediction": prediction}
 
-    # ── Critical: swap heavy + RAM near ceiling ───────────────────────────────
+    # -- Critical: swap heavy + RAM near ceiling -------------------------------
     if ram > 90 and swap > 2.0:
         action = "kill_idle_proc"
-        context["reason"] = f"RAM={ram:.0f}%, swap={swap:.1f}GB — critical"
+        context["reason"] = f"RAM={ram:.0f}%, swap={swap:.1f}GB -- critical"
 
-    # ── High certainty spike incoming ─────────────────────────────────────────
+    # -- High certainty spike incoming -----------------------------------------
     elif prediction["spike_certain"] and pred_r > 85:
         if state["idle_ai_procs"]:
             action = "kill_idle_proc"
@@ -105,19 +105,19 @@ def phase1_decide(prediction: Dict, state: Dict) -> Tuple[Optional[str], Dict]:
             action = "renice_ai_procs"
             context["reason"] = f"Spike certain ({prob:.0%}), renicing AI procs"
 
-    # ── Likely spike + rising trend ───────────────────────────────────────────
+    # -- Likely spike + rising trend -------------------------------------------
     elif prediction["spike_likely"] and trend > 2.0:
         action = "renice_ai_procs"
         context[
             "reason"
         ] = f"Spike likely ({prob:.0%}), RAM rising {trend:.1f}%/min"
 
-    # ── Swap creeping up ──────────────────────────────────────────────────────
+    # -- Swap creeping up ------------------------------------------------------
     elif swap > 0.5 and ram > 75:
         action = "drop_model_cache"
         context["reason"] = f"Swap={swap:.1f}GB, RAM={ram:.0f}%"
 
-    # ── Medium alert: just notify ─────────────────────────────────────────────
+    # -- Medium alert: just notify ---------------------------------------------
     elif sev == "medium" and ram > 70:
         action = "notify_user"
         context["reason"] = f"RAM={ram:.0f}%, spike prob {prob:.0%} in 60s"
@@ -125,7 +125,7 @@ def phase1_decide(prediction: Dict, state: Dict) -> Tuple[Optional[str], Dict]:
     return action, context
 
 
-# ── Phase 2: RL-augmented decisions ─────────────────────────────────────────
+# -- Phase 2: RL-augmented decisions -----------------------------------------
 
 
 def phase2_decide(
@@ -151,7 +151,7 @@ def phase2_decide(
     return action_name, context
 
 
-# ── Cooldown tracker ──────────────────────────────────────────────────────────
+# -- Cooldown tracker ----------------------------------------------------------
 
 
 class CooldownTracker:

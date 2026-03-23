@@ -1,5 +1,5 @@
 """
-collector.py — System metrics sampling daemon
+collector.py -- System metrics sampling daemon
 Samples every SAMPLE_INTERVAL seconds and stores to SQLite ring buffer.
 Keeps last RETENTION_DAYS days of data, auto-purges older records.
 """
@@ -14,11 +14,44 @@ from typing import Any, Dict, Optional, Tuple
 import psutil
 from macos_optimizer.utils.db import DB_PATH, init_db
 
-# ── Config ───────────────────────────────────────────────────────────────────
+# -- Config -------------------------------------------------------------------
 SAMPLE_INTERVAL = 5  # seconds between snapshots
 RETENTION_DAYS = 7  # days of data to keep
 
 logger = logging.getLogger(__name__)
+
+# -- AI/ML process keywords for tagging ---------------------------------------
+AI_KEYWORDS = [
+    "python",
+    "python3",
+    "ollama",
+    "llama",
+    "mlx",
+    "mlx_lm",
+    "stable",
+    "diffusion",
+    "whisper",
+    "torch",
+    "tensorflow",
+    "jupyter",
+    "ipython",
+    "huggingface",
+    "transformers",
+]
+BUILD_KEYWORDS = ["node", "npm", "webpack", "vite", "tsc", "cargo", "make", "cmake"]
+IDE_KEYWORDS = ["cursor", "code", "pycharm", "idea", "xcode", "vim", "nvim", "emacs"]
+
+
+def get_process_tag(name: str) -> str:
+    """Tags a process name as 'ai_ml', 'build', 'ide', or 'other'."""
+    n = name.lower()
+    if any(k in n for k in AI_KEYWORDS):
+        return "ai_ml"
+    if any(k in n for k in BUILD_KEYWORDS):
+        return "build"
+    if any(k in n for k in IDE_KEYWORDS):
+        return "ide"
+    return "other"
 
 
 def _get_io_deltas(
@@ -144,7 +177,7 @@ def run_collector(db_conn: sqlite3.Connection):
     prev_disk = prev_net = None
     purge_counter = 0
     logger.info(
-        "Collector started — sampling every %ss, DB: %s", SAMPLE_INTERVAL, DB_PATH
+        "Collector started -- sampling every %ss, DB: %s", SAMPLE_INTERVAL, DB_PATH
     )
     while True:
         try:

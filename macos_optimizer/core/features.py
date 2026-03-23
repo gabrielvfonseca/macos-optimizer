@@ -1,6 +1,6 @@
 """
-features.py — Feature engineering pipeline
-Converts raw SQLite snapshots → numpy feature vectors for ML models.
+features.py -- Feature engineering pipeline
+Converts raw SQLite snapshots -> numpy feature vectors for ML models.
 """
 
 import json
@@ -14,8 +14,8 @@ from macos_optimizer.utils.math import linear_slope
 
 logger = logging.getLogger(__name__)
 
-# ── Constants ─────────────────────────────────────────────────────────────────
-WINDOW_STEPS = 24  # 24 × 5s = 2 min rolling window
+# -- Constants -----------------------------------------------------------------
+WINDOW_STEPS = 24  # 24 x 5s = 2 min rolling window
 LOOKAHEAD_STEPS = 12  # predict 60s ahead
 FEATURE_NAMES = [
     # RAM stats
@@ -172,7 +172,7 @@ def load_training_data(
     min_rows = WINDOW_STEPS + LOOKAHEAD_STEPS + 1
     if total < min_rows:
         logger.warning(
-            "Only %d snapshots — need %d. Keep collecting.", total, min_rows
+            "Only %d snapshots -- need %d. Keep collecting.", total, min_rows
         )
         return np.empty((0, FEATURE_DIM)), np.empty(0), np.empty(0)
 

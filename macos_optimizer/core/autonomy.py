@@ -1,5 +1,5 @@
 """
-autonomy.py — Hybrid autonomy gate
+autonomy.py -- Hybrid autonomy gate
 Classifies each action as AUTO / ASK / NEVER based on:
   - Action type
   - Current system state
@@ -15,7 +15,7 @@ from macos_optimizer.utils.macos import ask_user
 logger = logging.getLogger(__name__)
 
 
-# ── Process whitelist — never touched ─────────────────────────────────────────
+# -- Process whitelist -- never touched -----------------------------------------
 PROCESS_WHITELIST = [
     "cursor",
     "code",
@@ -37,7 +37,7 @@ PROCESS_WHITELIST = [
     "SystemUIServer",
 ]
 
-# ── Action classification ─────────────────────────────────────────────────────
+# -- Action classification -----------------------------------------------------
 AUTO_ACTIONS = {
     "notify_user",
     "renice_ai_procs",
@@ -53,7 +53,7 @@ NEVER_ACTIONS = {
     "do_nothing",  # no-op
 }
 
-# ── Override thresholds: escalate AUTO → ASK ──────────────────────────────────
+# -- Override thresholds: escalate AUTO -> ASK ----------------------------------
 # e.g. renice is auto normally, but ASK during business hours if RAM < 80
 ESCALATION_RULES = [
     # (action, condition_fn, ask_message_fn)
@@ -62,7 +62,7 @@ ESCALATION_RULES = [
         lambda ctx: ctx.get("ram_pct", 100) < 75,
         lambda ctx: (
             "Renice AI/Python processes?",
-            f"RAM is only {ctx.get('ram_pct', 0):.0f}% — renice anyway? "
+            f"RAM is only {ctx.get('ram_pct', 0):.0f}% -- renice anyway? "
             f"Reason: {ctx.get('reason', '')}",
         ),
     ),
@@ -81,13 +81,13 @@ def _is_whitelisted(context: dict) -> bool:
     for p in idle:
         name = (p.get("name") or "").lower()
         if any(w in name for w in PROCESS_WHITELIST):
-            logger.info("Process '%s' is whitelisted — skipping", name)
+            logger.info("Process '%s' is whitelisted -- skipping", name)
             return True
     return False
 
 
 def _is_quiet_hours() -> bool:
-    """Between 11pm–7am local time — be more conservative."""
+    """Between 11pm-7am local time -- be more conservative."""
     h = time.localtime().tm_hour
     return h >= 23 or h < 7
 
@@ -107,9 +107,11 @@ class AutonomyGate:
         May show a dialog prompt for ASK-class actions.
         """
         if action in NEVER_ACTIONS:
+            print("DEBUG: NEVER_ACTION")
             return False
 
         if _is_whitelisted(context):
+            print("DEBUG: WHITELISTED")
             return False
 
         # Determine base class
@@ -118,7 +120,7 @@ class AutonomyGate:
         elif action in ASK_ACTIONS:
             mode = "ask"
         else:
-            logger.warning("Unknown action '%s' — defaulting to ASK", action)
+            logger.warning("Unknown action '%s' -- defaulting to ASK", action)
             mode = "ask"
 
         # Apply escalation rules
@@ -129,7 +131,7 @@ class AutonomyGate:
 
         # Quiet hours: escalate disruptive auto-actions to ask
         if _is_quiet_hours() and action in {"renice_ai_procs", "drop_model_cache"}:
-            mode = "auto"  # still ok overnight — non-disruptive
+            mode = "auto"  # still ok overnight -- non-disruptive
 
         if mode == "auto":
             logger.debug("AUTO: %s", action)

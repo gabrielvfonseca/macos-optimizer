@@ -1,5 +1,5 @@
 """
-macos.py — macOS-specific utility functions
+macos.py -- macOS-specific utility functions
 """
 
 import logging

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-main.py — ML Performance Optimizer — Main Daemon
-Orchestrates: collector → features → ML inference → decision → autonomy gate → action
+main.py -- ML Performance Optimizer -- Main Daemon
+Orchestrates: collector -> features -> ML inference -> decision -> autonomy gate -> action
 
 Run:
     python -m macos_optimizer.cli.main            # foreground
@@ -25,7 +25,7 @@ from typing import Optional
 
 import yaml
 
-# ── Bootstrap paths ───────────────────────────────────────────────────────────
+# --- Bootstrap paths -----------------------------------------------------------
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
@@ -47,7 +47,7 @@ from macos_optimizer.core.models.phase2_rl import (
 CONFIG_PATH = ROOT / "config.yaml"
 PID_FILE = ROOT / "agent.pid"
 
-# ── Config loader ─────────────────────────────────────────────────────────────
+# --- Config loader -------------------------------------------------------------
 
 
 def load_config() -> dict:
@@ -81,7 +81,7 @@ def setup_logging(cfg: dict):
 logger = logging.getLogger("agent")
 
 
-# ── Status report ─────────────────────────────────────────────────────────────
+# --- Status report -------------------------------------------------------------
 
 
 def print_status(conn: sqlite3.Connection):
@@ -94,9 +94,9 @@ def print_status(conn: sqlite3.Connection):
     n = conn.execute("SELECT COUNT(*) FROM snapshots").fetchone()[0]
     a = conn.execute("SELECT COUNT(*) FROM actions_log").fetchone()[0]
 
-    print("\n╔══════════════════════════════════════════╗")
-    print("║       ML Optimizer — Status              ║")
-    print("╚══════════════════════════════════════════╝")
+    print("\n+------------------------------------------+")
+    print("|       ML Optimizer - Status              |")
+    print("+------------------------------------------+")
 
     if row:
         print(f"  RAM:      {row[0]:.1f}%")
@@ -127,7 +127,7 @@ def print_status(conn: sqlite3.Connection):
     print()
 
 
-# ── Core agent loop ───────────────────────────────────────────────────────────
+# --- Core agent loop -----------------------------------------------------------
 
 
 class Agent:
@@ -152,7 +152,7 @@ class Agent:
         signal.signal(signal.SIGINT, self._handle_stop)
 
     def _handle_stop(self, signum, _frame):
-        logger.info("Received signal %s — shutting down.", signum)
+        logger.info("Received signal %s -- shutting down.", signum)
         self._running = False
 
     def _reload_config_if_needed(self):
@@ -255,7 +255,7 @@ class Agent:
         if not state:
             return
 
-        # 7. Decide — use RL if ready, else Phase 1
+        # 7. Decide -- use RL if ready, else Phase 1
         if self.rl_agent and self.rl_agent.is_ready():
             row = self.conn.execute(
                 "SELECT ts, ram_used_gb, ram_pct, swap_used_gb, swap_pct, "
@@ -273,7 +273,7 @@ class Agent:
 
         # 8. Cooldown check
         if not self.cooldowns.is_ready(action):
-            logger.debug("Action '%s' in cooldown — skipping", action)
+            logger.debug("Action '%s' in cooldown -- skipping", action)
             return
 
         # 9. Autonomy gate
@@ -291,7 +291,7 @@ class Agent:
         self._maybe_rl_update(action, context, approved, outcome)
 
         logger.info(
-            "[%s] RAM=%.0f%% spike=%.0f%% → %s → %s",
+            "[%s] RAM=%.0f%% spike=%.0f%% -> %s -> %s",
             prediction["severity"].upper(),
             state["ram_pct"],
             prediction["spike_prob"] * 100,
@@ -314,7 +314,7 @@ class Agent:
         logger.info("Agent stopped cleanly.")
 
 
-# ── CLI ───────────────────────────────────────────────────────────────────────
+# -- CLI -----------------------------------------------------------------------
 
 
 def main():
@@ -338,11 +338,11 @@ def main():
         ok, meta = p1_train(conn)
         if ok:
             print(
-                f"✅ Trained on {meta['n_samples']} samples. "
-                f"MAE={meta['reg_mae']:.2f}% AUC={meta['clf_auc']:.3f}"
+                f"OK: Trained on {meta['n_samples']} samples. "
+                f"MAE={meta['reg_mae']:.2f}% RAM AUC={meta['clf_auc']:.3f}"
             )
         else:
-            print(f"❌ Training failed: {meta}")
+            print(f"FAILED: Training failed: {meta}")
         return
 
     if args.stop:

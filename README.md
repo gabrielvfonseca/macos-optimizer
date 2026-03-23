@@ -1,6 +1,6 @@
 # ML Performance Optimizer
 
-A self-learning background agent for macOS that monitors, predicts, and autonomously optimises system performance — tuned for Python + AI/ML inference workflows.
+A self-learning background agent for macOS that monitors, predicts, and autonomously optimises system performance -- tuned for Python + AI/ML inference workflows.
 
 ---
 
@@ -33,7 +33,7 @@ pip install -r requirements.txt
 # 3. (Optional) Install PyTorch for Phase 2 RL
 pip install torch
 
-# 4. Start collecting data — let it run for at least 24 hours
+# 4. Start collecting data -- let it run for at least 24 hours
 python agent.py
 
 # 5. Check status anytime
@@ -49,29 +49,29 @@ python agent.py --train
 
 ```
 ml_optimizer/
-├── agent.py                  ← Main daemon — run this
-├── collector.py              ← psutil sampling → SQLite
-├── features.py               ← Feature engineering pipeline
-├── decisions.py              ← Prediction → action mapping
-├── actions.py                ← System actions (kill, renice, notify)
-├── autonomy.py               ← Auto / Ask / Never gate
-├── config.yaml               ← All tunable settings (hot-reloaded)
-├── requirements.txt
-├── com.mloptimizer.agent.plist  ← macOS launchd service file
-├── models/
-│   ├── phase1_sklearn.py     ← GradientBoosting regressor + classifier
-│   └── phase2_rl.py          ← PyTorch RL policy (activates after ~2 weeks)
-├── db/
-│   └── metrics.db            ← SQLite ring buffer (auto-created)
-└── logs/
-    └── agent.log             ← Rotating log (auto-created)
+|-- agent.py                  <- Main daemon -- run this
+|-- collector.py              <- psutil sampling -> SQLite
+|-- features.py               <- Feature engineering pipeline
+|-- decisions.py              <- Prediction -> action mapping
+|-- actions.py                <- System actions (kill, renice, notify)
+|-- autonomy.py               <- Auto / Ask / Never gate
+|-- config.yaml               <- All tunable settings (hot-reloaded)
+|-- requirements.txt
+|-- com.mloptimizer.agent.plist  <- macOS launchd service file
+|-- models/
+|   |-- phase1_sklearn.py     <- GradientBoosting regressor + classifier
+|   +-- phase2_rl.py          <- PyTorch RL policy (activates after ~2 weeks)
+|-- db/
+|   +-- metrics.db            <- SQLite ring buffer (auto-created)
++-- logs/
+    +-- agent.log             <- Rotating log (auto-created)
 ```
 
 ---
 
 ## How It Works
 
-### Phase 1 (Days 1–21)
+### Phase 1 (Days 1-21)
 
 The agent collects snapshots every 5 seconds and builds a dataset of:
 - RAM/CPU/swap per process, tagged as `ai_ml`, `build`, `ide`, or `other`
@@ -103,13 +103,13 @@ Once 2+ weeks of labeled history accumulates, a PyTorch policy network bootstrap
 
 ## Tuning
 
-Edit `config.yaml` — changes are hot-reloaded every 60 seconds, no restart needed.
+Edit `config.yaml` -- changes are hot-reloaded every 60 seconds, no restart needed.
 
 Key settings:
-- `thresholds.ram_critical_pct` — when to take aggressive action (default: 90%)
-- `autonomy.auto_actions` — move actions between auto/ask
-- `whitelist` — processes that are never targeted
-- `cooldowns` — minimum seconds between repeat actions
+- `thresholds.ram_critical_pct` -- when to take aggressive action (default: 90%)
+- `autonomy.auto_actions` -- move actions between auto/ask
+- `whitelist` -- processes that are never targeted
+- `cooldowns` -- minimum seconds between repeat actions
 
 ---
 
@@ -148,7 +148,7 @@ python agent.py --stop       # Stop background daemon
 
 ---
 
-## Phase 2 RL — Manual Activation
+## Phase 2 RL -- Manual Activation
 
 ```bash
 # Install PyTorch first
