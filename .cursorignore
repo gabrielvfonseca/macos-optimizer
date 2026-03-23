@@ -1,0 +1,19 @@
+# Ignore common build artifacts, virtual environments, and logs
+.venv/
+env/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+logs/
+data/
+
+# Ignore editor/IDE specific files
+.vscode/
+.idea/
+
+# Ignore other AI agent configuration directories to avoid recursive processing
+.claude/
+.gemini/
