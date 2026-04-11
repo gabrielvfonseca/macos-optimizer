@@ -9,6 +9,7 @@ Actions: 6 discrete (mapped to action names in decisions.py)
 
 import json
 import logging
+import os
 import sqlite3
 import time
 from pathlib import Path
@@ -228,12 +229,14 @@ class RLAgent:
             },
             POLICY_PATH,
         )
+        # Restrict model file permissions to owner-only (mitigates tampered-pickle attacks)
+        os.chmod(POLICY_PATH, 0o600)
 
     def load(self):
         """Loads the policy network state."""
         if not TORCH_AVAILABLE:
             return
-        ckpt = torch.load(POLICY_PATH, map_location="cpu")
+        ckpt = torch.load(POLICY_PATH, map_location="cpu", weights_only=True)
         self.policy.load_state_dict(ckpt["state_dict"])
         self.episodes = ckpt.get("episodes", 0)
         logger.info("RL policy loaded -- %d prior episodes", self.episodes)

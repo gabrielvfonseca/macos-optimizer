@@ -348,7 +348,29 @@ def main():
     if args.stop:
         if PID_FILE.exists():
             with open(PID_FILE, "r", encoding="utf-8") as f:
-                pid = int(f.read().strip())
+                raw = f.read().strip()
+            try:
+                pid = int(raw)
+            except ValueError:
+                print(f"Corrupt PID file (content: {raw!r}). Removing.")
+                PID_FILE.unlink()
+                return
+            # Verify the PID actually belongs to a Python/agent process
+            try:
+                import psutil as _ps
+                proc = _ps.Process(pid)
+                if "python" not in (proc.name() or "").lower():
+                    print(
+                        f"PID {pid} is not a Python process "
+                        f"(found: {proc.name()!r}). Stale PID file removed."
+                    )
+                    PID_FILE.unlink()
+                    return
+            except (ImportError, _ps.NoSuchProcess):
+                # psutil unavailable or process already gone
+                PID_FILE.unlink(missing_ok=True)
+                print(f"Process {pid} not found. Stale PID file removed.")
+                return
             os.kill(pid, signal.SIGTERM)
             PID_FILE.unlink()
             print(f"Sent SIGTERM to pid {pid}")
@@ -366,7 +388,11 @@ def main():
         # Redirect stdio
         with open(os.devnull, "w", encoding="utf-8") as dn:
             os.dup2(dn.fileno(), sys.stdin.fileno())
-        with open(PID_FILE, "w", encoding="utf-8") as f:
+        with open(
+            os.open(str(PID_FILE), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600),
+            "w",
+            encoding="utf-8",
+        ) as f:
             f.write(str(os.getpid()))
         logger.info("Daemonised. PID=%s written to %s", os.getpid(), PID_FILE)
 

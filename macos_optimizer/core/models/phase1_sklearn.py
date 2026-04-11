@@ -5,6 +5,7 @@ Auto-retrains every hour when called from the agent.
 """
 
 import logging
+import os
 import sqlite3
 import time
 from pathlib import Path
@@ -147,6 +148,11 @@ def train(conn: sqlite3.Connection) -> Tuple[bool, Dict]:
         "feature_dim": FEATURE_DIM,
     }
     joblib.dump(meta, META_PATH)
+
+    # Restrict model file permissions to owner-only (mitigates tampered-pickle attacks)
+    for p in (REG_PATH, CLF_PATH, META_PATH):
+        os.chmod(p, 0o600)
+
     logger.info("Models saved.")
     return True, meta
 
