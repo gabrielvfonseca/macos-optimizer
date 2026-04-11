@@ -8,11 +8,24 @@ import subprocess
 logger = logging.getLogger(__name__)
 
 
+def _sanitize_applescript_string(value: str) -> str:
+    """Escape a string for safe interpolation into AppleScript double-quoted literals.
+
+    Prevents command injection by escaping backslashes and double-quotes,
+    which are the only characters that can break out of an AppleScript
+    double-quoted string.
+    """
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
 def notify(title: str, message: str, subtitle: str = "ML Optimizer"):
     """Send a macOS notification via osascript."""
+    safe_title = _sanitize_applescript_string(title)
+    safe_message = _sanitize_applescript_string(message)
+    safe_subtitle = _sanitize_applescript_string(subtitle)
     script = (
-        f'display notification "{message}" '
-        f'with title "{title}" subtitle "{subtitle}"'
+        f'display notification "{safe_message}" '
+        f'with title "{safe_title}" subtitle "{safe_subtitle}"'
     )
     try:
         subprocess.run(
@@ -31,12 +44,15 @@ def ask_user(title: str, message: str, timeout: int = 15) -> bool:
     Show a macOS dialog asking Allow / Cancel.
     Returns True if user clicks Allow (or timeout treated as cancel).
     """
+    safe_title = _sanitize_applescript_string(title)
+    safe_message = _sanitize_applescript_string(message)
+    safe_timeout = max(1, min(int(timeout), 300))
     script = (
-        f'display dialog "{message}" '
-        f'with title "{title}" '
+        f'display dialog "{safe_message}" '
+        f'with title "{safe_title}" '
         f'buttons {{"Allow", "Cancel"}} '
         f'default button "Cancel" '
-        f'giving up after {timeout}'
+        f'giving up after {safe_timeout}'
     )
     try:
         result = subprocess.run(

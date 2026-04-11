@@ -107,11 +107,11 @@ class AutonomyGate:
         May show a dialog prompt for ASK-class actions.
         """
         if action in NEVER_ACTIONS:
-            print("DEBUG: NEVER_ACTION")
+            logger.debug("Action '%s' is in NEVER_ACTIONS -- blocking.", action)
             return False
 
         if _is_whitelisted(context):
-            print("DEBUG: WHITELISTED")
+            logger.debug("Target process is whitelisted -- blocking action '%s'.", action)
             return False
 
         # Determine base class
